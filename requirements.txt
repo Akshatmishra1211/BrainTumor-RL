@@ -3,7 +3,7 @@ torch>=2.2.0
 torchvision>=0.17.0
 
 # ── Computer Vision ───────────────────────────────────────────────────────
-opencv-python>=4.9.0
+opencv-python-headless==4.10.0.84
 
 # ── Numerical + Scientific ────────────────────────────────────────────────
 numpy>=1.26.0
