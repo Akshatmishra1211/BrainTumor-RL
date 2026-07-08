@@ -12,6 +12,14 @@ The project provides an interactive **Streamlit web application** for uploading 
 
 ---
 
+## 🌐 Live Demo
+
+🚀 **Try the application here:**
+
+**https://braintumor-rl-dqn.streamlit.app/**
+
+---
+
 ## ✨ Features
 
 - 🧠 Brain tumor classification into four classes:
