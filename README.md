@@ -1,196 +1,246 @@
-# 🧠 Reinforcement Learning Based Brain Tumor Detection
-### Using MRI Images with Grad-CAM Explainability
+# 🧠 NeuroLoc: Brain Tumor Detection and Localization
+
+### Reinforcement Learning-Based Brain Tumor Detection using MRI Images with Grad-CAM Explainability
 
 ---
 
-## 📋 Project Overview
+## 📋 Overview
 
-This project combines **Deep Learning (CNN)** and **Reinforcement Learning (DQN)**
-to automatically detect, classify, and localize brain tumors in MRI images.
+NeuroLoc is an AI-powered brain tumor detection system that combines **Deep Learning**, **Reinforcement Learning**, and **Explainable AI** to classify brain tumors from MRI scans and highlight the most relevant tumor regions.
+
+The project provides an interactive **Streamlit web application** for uploading MRI images, visualizing predictions, generating Grad-CAM heatmaps, and localizing tumors.
+
+---
+
+## ✨ Features
+
+- 🧠 Brain tumor classification into four classes:
+  - Glioma
+  - Meningioma
+  - Pituitary Tumor
+  - No Tumor
+- 🔥 Grad-CAM visualization for explainability
+- 📍 Automatic tumor localization
+- 📊 Confidence scores for each class
+- 📥 Downloadable Grad-CAM images and prediction reports
+- 🌐 Interactive Streamlit interface
+
+---
+
+## 🛠 Technologies Used
 
 | Component | Technology |
-|-----------|-----------|
-| Feature Extractor | ResNet50 (Transfer Learning) |
-| Classifier | 4-class FC head (Glioma / Meningioma / No Tumor / Pituitary) |
-| RL Agent | Deep Q-Network (DQN) with Experience Replay |
-| Explainability | Grad-CAM heatmap visualization |
+|-----------|------------|
+| CNN Backbone | ResNet50 (Transfer Learning) |
+| RL Agent | Deep Q-Network (DQN) |
+| Explainability | Grad-CAM |
 | Framework | PyTorch |
+| Web Interface | Streamlit |
+| Computer Vision | OpenCV |
+| Visualization | Matplotlib |
 
 ---
 
-## 📁 Folder Structure
+# 📁 Project Structure
 
 ```
 BrainTumorRL/
 │
-├── dataset/                      ← Place Kaggle data here
+├── dataset/                    ← Download from Kaggle (required for training/evaluation)
 │   ├── Training/
-│   │   ├── glioma/
-│   │   ├── meningioma/
-│   │   ├── notumor/
-│   │   └── pituitary/
 │   └── Testing/
-│       └── (same structure)
 │
-├── models/
-│   ├── resnet50_model.py         ← CNN backbone + classifier
-│   └── dqn_agent.py              ← DQN Q-network + replay buffer
+├── app.py                      ← Streamlit web application
+├── main.py                     ← Command-line interface
+├── requirements.txt
+├── README.md
 │
-├── environment/
-│   └── tumor_env.py              ← Custom RL environment (bounding box)
+├── models/                     ← CNN & DQN models
+├── training/                   ← Training scripts
+├── environment/                ← RL environment
+├── evaluation/                 ← Evaluation metrics
+├── explainability/             ← Grad-CAM implementation
+├── utils/                      ← Data preprocessing
 │
-├── training/
-│   ├── train_classifier.py       ← 2-stage CNN training
-│   └── train_rl_agent.py         ← DQN episode training loop
-│
-├── explainability/
-│   └── grad_cam.py               ← Grad-CAM hooks + visualization
-│
-├── evaluation/
-│   └── metrics.py                ← Accuracy, F1, IoU, Dice
-│
-├── utils/
-│   └── preprocessing.py          ← DataLoader + transforms
-│
-├── results/                      ← Auto-generated outputs
-│   ├── best_cnn.pth
-│   ├── best_dqn.pth
-│   ├── cnn_training_curves.png
-│   ├── rl_training_curves.png
-│   ├── confusion_matrix.png
-│   ├── classification_report.json
-│   └── gradcam_*.png
-│
-├── main.py                       ← Orchestrator CLI
-└── requirements.txt
+└── results/                    ← Pre-trained models & generated outputs
+    ├── best_cnn.pth
+    ├── best_dqn.pth
+    ├── training curves
+    ├── Grad-CAM outputs
+    ├── evaluation metrics
+    └── reports
+```
+
+> **Note:** The `dataset/` folder is **not included** in this repository. Download the Brain Tumor MRI Dataset from Kaggle and place it in the following structure if you want to retrain or evaluate the models:
+
+# 📚 Dataset
+
+Brain Tumor MRI Dataset
+
+https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
+
+---
+
+# 🚀 Getting Started
+
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/Akshatmishra1211/BrainTumorRL.git
+cd BrainTumorRL
 ```
 
 ---
 
-## 🚀 Quick Start
+## 2. Create Virtual Environment
 
-### 1. Install Dependencies
+Windows
+
+```bash
+py -m venv .venv
+```
+
+Activate
+
+```bash
+.\.venv\Scripts\Activate.ps1
+```
+
+---
+
+## 3. Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Download Dataset
-Download from Kaggle:
-https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
+---
 
-Extract into `dataset/` so you have:
-```
-dataset/Training/glioma/
-dataset/Training/meningioma/
-dataset/Training/notumor/
-dataset/Training/pituitary/
-dataset/Testing/...
-```
+# ▶ Run Streamlit Application
 
-### 3. Train CNN Classifier
+Launch the web interface:
+
 ```bash
-python main.py --mode train_cnn
+streamlit run app.py
 ```
-- Stage 1 (10 epochs): Only the FC head is trained (backbone frozen)
-- Stage 2 (20 epochs): Full fine-tuning with lower learning rate
-- Saves `results/best_cnn.pth` and training curves
 
-### 4. Train RL Agent
-```bash
-python main.py --mode train_rl
+Then open the URL displayed in the terminal (usually):
+
 ```
-- Runs 500 DQN training episodes
-- Each episode = one MRI image; agent moves a bounding box
-- Saves `results/best_dqn.pth`
+http://localhost:8501
+```
 
-### 5. Evaluate
+Upload an MRI image to obtain:
+
+- Predicted tumor class
+- Confidence score
+- Grad-CAM heatmap
+- Tumor localization
+- Downloadable report
+
+---
+
+# 🖥 Command Line Usage
+
+The project also supports CLI execution.
+
+## Evaluate
+
 ```bash
 python main.py --mode evaluate
 ```
-- Prints classification report + confusion matrix
-- Computes mean IoU and Dice score
 
-### 6. Single-Image Inference
+---
+
+## Single Image Inference
+
+```bash
+python main.py --mode infer --img path/to/image.jpg
+```
+
+Example:
+
 ```bash
 python main.py --mode infer --img dataset/Testing/glioma/Te-gl_0010.jpg
 ```
-Output:
-```
-[Inference] Predicted Class : glioma
-[Inference] Confidence      : 94.32%
-[Inference] Bounding Box (pixels): (54, 48, 178, 196)
-[Inference] ✓ Output saved → results/gradcam_Te-gl_0010.png
-```
 
 ---
 
-## 🏗 Architecture
+## Retrain CNN (Optional)
 
-```
-MRI Image (224×224)
-       │
-  ResNet50 Backbone  (ImageNet pre-trained, then fine-tuned)
-       │
-  Global Avg Pool → 2048-d feature vector
-       │                    │
-  FC Head (4 classes)   RL State: [features | bbox (4)]
-       │                    │
-  Tumor Classification   DQN Agent
-                             │
-                         Bounding Box Actions:
-                         UP / DOWN / LEFT / RIGHT
-                         ZOOM IN / ZOOM OUT / STOP
-                             │
-                         Grad-CAM Heatmap
+The repository already contains trained weights.
+
+To retrain:
+
+```bash
+python main.py --mode train_cnn
 ```
 
 ---
 
-## ⚙ Reward Function
+## Retrain DQN (Optional)
 
-| Condition | Reward |
-|-----------|--------|
-| STOP + correct class | +5.0 |
-| STOP + wrong class | -3.0 |
-| Confidence improved | +1.0 |
-| Confidence decreased | -1.0 |
-| Episode timeout | -2.0 |
+```bash
+python main.py --mode train_rl
+```
 
 ---
 
-## 📊 Evaluation Metrics
+# 🏗 Model Pipeline
 
-### Classification
-- Accuracy, Precision, Recall, F1-Score (per class + macro)
-
-### Localization
-- **IoU** (Intersection over Union / Jaccard Index)
-- **Dice Score** (F1 at pixel level)
-
----
-
-## 🔬 Grad-CAM Output
-
-Each inference produces a 3-panel figure:
-1. **Original MRI**
-2. **Grad-CAM Heatmap Overlay** (jet colormap)
-3. **Heatmap + RL Bounding Box** (green rectangle)
-
----
-
-## 📦 Key Libraries
-
-| Library | Purpose |
-|---------|---------|
-| `torch` / `torchvision` | CNN, DQN, data loading |
-| `opencv-python` | Grad-CAM colormapping, bbox drawing |
-| `scikit-learn` | Classification metrics |
-| `matplotlib` / `seaborn` | Plots and confusion matrix |
-| `gymnasium` | RL environment API compatibility |
+```
+MRI Image
+     │
+     ▼
+ResNet50 Feature Extractor
+     │
+     ▼
+Tumor Classification
+     │
+     ▼
+Grad-CAM Explainability
+     │
+     ▼
+Tumor Localization
+     │
+     ▼
+Interactive Streamlit Dashboard
+```
 
 ---
 
-## 📝 Citation
+# 📊 Tumor Classes
 
-Dataset: Masoud Nickparvar, *Brain Tumor MRI Dataset*, Kaggle, 2021.
-https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
+- Glioma
+- Meningioma
+- Pituitary
+- No Tumor
+
+---
+
+# 📦 Included Pre-trained Models
+
+The repository already contains trained models.
+
+```
+results/
+├── best_cnn.pth
+└── best_dqn.pth
+```
+
+No training is required to use the application.
+
+---
+
+# 📈 Outputs
+
+The application provides:
+
+- Predicted class
+- Confidence scores
+- Grad-CAM visualization
+- Tumor localization
+- Downloadable Grad-CAM image
+- Downloadable prediction report
+
+---
